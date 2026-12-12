@@ -1,0 +1,1 @@
+loadstring(game:HttpGet('https://raw.githubusercontent.com/18drsl-bot/K-server-hop-auto-execute-/refs/heads/main/luau'))()
