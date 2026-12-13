@@ -32,6 +32,7 @@ local ICONS = {
     largest = "",   -- e.g. "rbxassetid://1234567890"
     low     = "",
     ping    = "",
+    random  = "",
     cancel  = "",
 }
 
@@ -72,7 +73,7 @@ local function httpGet(url)
     return nil
 end
 
--- mode: "largest" (most players), "low" (fewest players), "ping" (lowest ping)
+-- mode: "largest" (most players), "low" (fewest players), "ping" (lowest ping), "random"
 local function fetchServers(mode)
     local found = {}
     local cursor
@@ -99,6 +100,12 @@ local function fetchServers(mode)
         if not cursor or cursor == "" then break end
     end
 
+    if mode == "random" then
+        for i = #found, 2, -1 do
+            local j = math.random(i)
+            found[i], found[j] = found[j], found[i]
+        end
+    else
     table.sort(found, function(a, b)
         if mode == "largest" then
             return a.playing > b.playing
@@ -112,6 +119,7 @@ local function fetchServers(mode)
             return a.playing > b.playing
         end
     end)
+    end
 
     local ids = {}
     for _, s in ipairs(found) do ids[#ids+1] = s.id end
@@ -264,7 +272,7 @@ local function openPicker()
     local panel = create("Frame", pickerGui, {
         AnchorPoint = Vector2.new(0.5, 0.5),
         Position = UDim2.fromScale(0.5, 0.5),
-        Size = UDim2.fromOffset(460, 400),
+        Size = UDim2.fromOffset(460, 460),
         BackgroundColor3 = Color3.new(0, 0, 0),
         BorderSizePixel = 0,
     })
@@ -294,7 +302,7 @@ local function openPicker()
         BackgroundTransparency = 1,
         AnchorPoint = Vector2.new(0.5, 0),
         Position = UDim2.new(0.5, 0, 0, 90),
-        Size = UDim2.new(0, 300, 0, 250),
+        Size = UDim2.new(0, 300, 0, 310),
     })
     create("UIListLayout", list, {
         Padding = UDim.new(0, 12),
@@ -323,7 +331,7 @@ local function openPicker()
             ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
         })
 
-        -- empty image box (fill in ICONS at the top)
+        -- icon slot (invisible until you set an image in ICONS at the top)
         local box = create("ImageLabel", b, {
             Name = "Icon",
             Image = icon or "",
@@ -334,10 +342,6 @@ local function openPicker()
             Size = UDim2.fromOffset(28, 28),
         })
         create("UICorner", box, { CornerRadius = UDim.new(0, 4) })
-        create("UIStroke", box, {
-            Color = Color3.new(1, 1, 1), Thickness = 1, Transparency = 0.4,
-            ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
-        })
 
         create("TextLabel", b, {
             Text = text,
@@ -372,7 +376,8 @@ local function openPicker()
     option(1, "Largest Server",  ICONS.largest, true,  choose("largest"))
     option(2, "Low Members",     ICONS.low,     true,  choose("low"),  true)
     option(3, "Best Ping",       ICONS.ping,    true,  choose("ping"), true)
-    option(4, "Cancel",          ICONS.cancel,  false, function()
+    option(4, "Random Server",   ICONS.random,  true,  choose("random"), true)
+    option(5, "Cancel",          ICONS.cancel,  false, function()
         teleporting = false
         watchdogToken = watchdogToken + 1
         closePicker()
@@ -408,10 +413,10 @@ local function createButtonUnsafe()
 
     button = template:Clone()
     button.Name = "IntegratedServerHopButton"
-    button.LayoutOrder = 3
+    button.LayoutOrder = 4   -- after Rejoin (3), before Resume (5)
 
     local existing = frame:FindFirstChild("MenuButtonContainer3")
-    if existing then existing.LayoutOrder = 4 end
+    if existing then existing.LayoutOrder = 5 end
 
     local label = button:FindFirstChildWhichIsA("TextLabel", true)
     if label then label.Text = "Server Hop" end
