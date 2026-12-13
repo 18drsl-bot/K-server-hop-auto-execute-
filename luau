@@ -24,6 +24,21 @@ local function create(class, parent, properties)
     return object
 end
 
+--------------------------------------------------------------------------------
+-- Picker icons: put your rbxassetid in here later (empty = blank box)
+--------------------------------------------------------------------------------
+
+local ICONS = {
+    largest = "",   -- e.g. "rbxassetid://1234567890"
+    low     = "",
+    ping    = "",
+    cancel  = "",
+}
+
+--------------------------------------------------------------------------------
+-- Server list: collect open servers, retry on rate limits
+--------------------------------------------------------------------------------
+
 local MAX_PAGES      = 5      -- up to 500 servers scanned
 local MAX_HOP_TRIES  = 8      -- different servers tried before falling back
 local WATCHDOG_TIME  = 12     -- seconds to wait for a teleport before trying the next one
